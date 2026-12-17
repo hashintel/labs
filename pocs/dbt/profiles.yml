@@ -1,0 +1,10 @@
+hash_graph:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "ducklake:{{ env_var('HASH_DBT_CATALOG') }}"
+      database: graph
+      schema: silver
+      threads: 1
+      extensions: [ducklake]

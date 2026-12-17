@@ -1,10 +1,10 @@
 # SAP mappings for HASH
 
-This is a dbt project, not a runner. It reads 23 `bronze` tables and defines 21 entity and 36 directed link mappings. HASH supplies the `hash_graph` package, DuckLake catalog, MinIO access, tests and Graph sender. No credentials, profiles, delivery code or generated artifacts belong here.
+This is a dbt project, not a runner. It reads 23 `bronze` tables and defines 21 entity and 36 directed link mappings. The Labs generator writes bronze directly into DuckLake. HASH supplies the `hash_graph` package, build runner, graph tests and Graph sender. No credentials, profiles, delivery code or generated artifacts belong here.
 
 ## Run from HASH
 
-With sibling checkouts, run from the HASH root. Follow `libs/@local/integrations/dbt/README.md` in HASH for the pinned tools, local `hash-integrations` bucket and MinIO environment variables.
+With sibling checkouts, run from the HASH root. Follow `libs/@local/integrations/dbt/README.md` in HASH for the pinned tools. Use a fresh workspace for local files; no object store or credentials are needed.
 
 ```sh
 project=../labs/pocs/dbt/sap-demo
@@ -12,16 +12,19 @@ runner=./libs/@local/integrations/dbt/run.sh
 workspace=$PWD/var/integrations/sap-mock
 "$runner" "$project" --check
 
-# Optional development input: use the existing Labs generator outside dbt.
+# Skip generation to reuse an existing bronze snapshot.
 uv run --frozen --python 3.12 --project ../labs/libs/sap-mock-data \
-  sap-mock generate "$workspace/delta" --seed 42 --scale-factor 0.1 --scenarios demo
-"$runner" "$project" "$workspace" "$workspace/delta"
-
-# With bronze already loaded, only the project and workspace are needed.
+  sap-mock generate "$workspace/graph.ducklake" --seed 42 --scale-factor 0.1 --scenarios demo
 "$runner" "$project" "$workspace"
 ```
 
-Use `sap-mock` as the instance for `hash-integrations deliver` with this workspace's `graph.ducklake` and `published.json`. Delivery is separate from dbt. The reference run produced 5,653 entities and 12,598 links. Some dates are relative to the day of generation; reuse the same Delta snapshot for exact comparisons.
+Use `sap-mock` as the instance for `hash-integrations deliver` with this workspace's `graph.ducklake` and `published.json`. Delivery is separate from dbt. Some dates are relative to the day of generation; reuse the same DuckLake snapshot for exact comparisons.
+
+## CI
+
+From the Labs root, run `pocs/dbt/ci.sh` to generate a disposable catalog and build and test staging with dbt OSS 2.0.15 and the DuckDB 2.0.1 driver. Run `pocs/dbt/ci.sh ../hash` for the full build, including graph integrity and sales-order parity. Set `MANIFEST_OUTPUT` to save the tested graph manifest outside the temporary workspace.
+
+The GitHub workflow runs the generator tests and staging build on changes to either project. Set the repository variable `HASH_DBT_REF` to a published `hashintel/hash` commit containing `libs/@local/integrations/dbt/run.sh` and `hash_graph` to run the full build instead and upload `sap-mappings`. Without this revision, CI tests staging only and does not publish a partial manifest.
 
 ## Read the graph
 

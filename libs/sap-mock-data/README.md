@@ -4,9 +4,10 @@
 records. The CLI, local notebooks, and Databricks notebooks all call
 `generate_dataset`.
 
-Pandas creates and updates tables. A `TableStore` saves them. Delta Lake
-is the default local store. The Databricks notebook supplies a Unity Catalog
-adapter.
+Pandas creates and updates tables. The CLI writes directly to the `bronze`
+schema of a DuckLake catalog. Pass a catalog file, not a warehouse directory.
+DuckDB downloads the DuckLake extension on first use. The separate Databricks
+notebook supplies its own Unity Catalog adapter.
 
 ## Development environment
 
@@ -73,17 +74,14 @@ Spark in either environment.
 
 ```python
 from sap_mock_data import GenerationConfig, generate_dataset
-from sap_mock_data.storage import DeltaTableStore
+from contextlib import closing
+from sap_mock_data.storage import DuckLakeTableStore
 
-result = generate_dataset(
-    GenerationConfig(
-        random_seed=42,
-        scale_factor=1,
-        scenarios="demo",
-        currency="EUR",
-    ),
-    DeltaTableStore(".mock-warehouse"),
-)
+with closing(DuckLakeTableStore(".mock-warehouse/graph.ducklake")) as store:
+    result = generate_dataset(
+        GenerationConfig(random_seed=42, scale_factor=1, scenarios="demo", currency="EUR"),
+        store,
+    )
 print(result.table_count, result.row_counts)
 ```
 
@@ -156,8 +154,8 @@ accepts the same setting through `--currency`.
 ## CLI
 
 ```console
-uv run sap-mock generate .mock-warehouse --scale-factor 0.1 --scenarios none --currency EUR
-uv run sap-mock manifest .mock-warehouse --integrity --output manifest.json
+uv run sap-mock generate .mock-warehouse/graph.ducklake --scale-factor 0.1 --scenarios none --currency EUR
+uv run sap-mock manifest .mock-warehouse/graph.ducklake --integrity --output manifest.json
 uv run sap-mock --help
 ```
 
@@ -165,7 +163,7 @@ The manifest records schemas, row and null counts, and canonical content hashes.
 
 ## Notebooks
 
-- `notebooks/Generate SAP Mock Data.ipynb` calls the library with Delta storage.
+- `notebooks/Generate SAP Mock Data.ipynb` calls the library with DuckLake storage.
 - `notebooks/Explore SAP Mock Data.ipynb` reads and summarizes generated tables.
 - `notebooks/databricks/Generate SAP Mock Data.py` defines a notebook-local
   `SparkCatalogStore` and calls the same API.

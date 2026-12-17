@@ -6,12 +6,13 @@ import argparse
 import json
 import math
 from collections.abc import Sequence
+from contextlib import closing
 from importlib.metadata import version
 from pathlib import Path
 
 from .. import GenerationConfig, Timeframe, generate_dataset
 from ..config import SIZE_KNOB_RANGES
-from ..storage import DeltaTableStore
+from ..storage import DuckLakeTableStore
 from ..validation import build_manifest, integrity_report
 
 
@@ -47,7 +48,7 @@ def _scenario_configs(values: Sequence[str]) -> dict[str, str]:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="sap-mock", description="Generate and inspect synthetic SAP Delta tables."
+        prog="sap-mock", description="Generate and inspect synthetic SAP tables in DuckLake."
     )
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {version('sap-mock-data')}"
@@ -55,7 +56,7 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     generate = commands.add_parser("generate", help="generate a dataset")
-    generate.add_argument("output", type=Path, help="Delta warehouse directory")
+    generate.add_argument("output", type=Path, help="DuckLake catalog file (bronze schema)")
     generate.add_argument("--seed", type=int, default=42)
     generate.add_argument("--start-date")
     timeframe_end = generate.add_mutually_exclusive_group()
@@ -143,20 +144,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         except (argparse.ArgumentTypeError, ValueError) as error:
             parser.error(str(error))
-        store = DeltaTableStore(args.output)
-        result = generate_dataset(config, store)
+        with closing(DuckLakeTableStore(args.output)) as store:
+            result = generate_dataset(config, store)
+            if args.manifest:
+                _write_json(build_manifest(store), args.manifest)
         print(
             f"[sap-mock] generated {result.table_count} tables and "
             f"{sum(result.row_counts.values())} rows in {args.output.resolve()}"
         )
-        if args.manifest:
-            _write_json(build_manifest(store), args.manifest)
         return 0
 
-    store = DeltaTableStore(args.warehouse)
-    payload: dict[str, object] = build_manifest(store)
-    if args.integrity:
-        payload["integrity"] = integrity_report(store)
+    with closing(DuckLakeTableStore(args.warehouse, read_only=True)) as store:
+        payload: dict[str, object] = build_manifest(store)
+        if args.integrity:
+            payload["integrity"] = integrity_report(store)
     _write_json(payload, args.output)
     return 0
 
