@@ -9,10 +9,12 @@ description = "Deterministic synthetic SAP data generation for Python and Databr
 readme = "README.md"
 requires-python = ">=3.11.18,<3.14"
 dependencies = [
+  "deltalake>=1.2,<2",
   "duckdb==2.0.1",
   "faker>=37,<40",
   "numpy>=2,<3",
   "pandas>=2.2,<3",
+  "pyarrow>=18,<24",
   "ruff>=0.16.6",
 ]
 

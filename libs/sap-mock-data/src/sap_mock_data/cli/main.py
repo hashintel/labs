@@ -6,13 +6,13 @@ import argparse
 import json
 import math
 from collections.abc import Sequence
-from contextlib import closing
+from contextlib import closing, nullcontext
 from importlib.metadata import version
 from pathlib import Path
 
 from .. import GenerationConfig, Timeframe, generate_dataset
 from ..config import SIZE_KNOB_RANGES
-from ..storage import DuckLakeTableStore
+from ..storage import DeltaTableStore, DuckLakeTableStore
 from ..validation import build_manifest, integrity_report
 
 
@@ -46,9 +46,16 @@ def _scenario_configs(values: Sequence[str]) -> dict[str, str]:
     return configs
 
 
+def _open_store(path: Path, *, read_only: bool = False):
+    # Existing directories are Delta warehouses, even if named *.ducklake.
+    if path.is_file() or (path.suffix.lower() == ".ducklake" and not path.is_dir()):
+        return closing(DuckLakeTableStore(path, read_only=read_only))
+    return nullcontext(DeltaTableStore(path))
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="sap-mock", description="Generate and inspect synthetic SAP tables in DuckLake."
+        prog="sap-mock", description="Generate and inspect synthetic SAP tables in Delta or DuckLake."
     )
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {version('sap-mock-data')}"
@@ -56,7 +63,8 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     generate = commands.add_parser("generate", help="generate a dataset")
-    generate.add_argument("output", type=Path, help="DuckLake catalog file (bronze schema)")
+    storage_help = "Delta warehouse directory or .ducklake catalog file (bronze schema)"
+    generate.add_argument("output", type=Path, help=storage_help)
     generate.add_argument("--seed", type=int, default=42)
     generate.add_argument("--start-date")
     timeframe_end = generate.add_mutually_exclusive_group()
@@ -96,7 +104,7 @@ def _parser() -> argparse.ArgumentParser:
     )
 
     manifest = commands.add_parser("manifest", help="describe an existing warehouse")
-    manifest.add_argument("warehouse", type=Path)
+    manifest.add_argument("warehouse", type=Path, help=storage_help)
     manifest.add_argument("--output", type=Path)
     manifest.add_argument("--integrity", action="store_true")
     return parser
@@ -144,7 +152,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         except (argparse.ArgumentTypeError, ValueError) as error:
             parser.error(str(error))
-        with closing(DuckLakeTableStore(args.output)) as store:
+        with _open_store(args.output) as store:
             result = generate_dataset(config, store)
             if args.manifest:
                 _write_json(build_manifest(store), args.manifest)
@@ -154,7 +162,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
 
-    with closing(DuckLakeTableStore(args.warehouse, read_only=True)) as store:
+    with _open_store(args.warehouse, read_only=True) as store:
         payload: dict[str, object] = build_manifest(store)
         if args.integrity:
             payload["integrity"] = integrity_report(store)

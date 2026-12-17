@@ -4,9 +4,11 @@
 records. The CLI, local notebooks, and Databricks notebooks all call
 `generate_dataset`.
 
-Pandas creates and updates tables. The CLI writes directly to the `bronze`
-schema of a DuckLake catalog. Pass a catalog file, not a warehouse directory.
-DuckDB downloads the DuckLake extension on first use. The separate Databricks
+Pandas creates and updates tables. Both `generate` and `manifest` accept a
+Delta warehouse directory (the original default) or a `.ducklake` catalog file.
+For example, `sap-mock generate .mock-warehouse` still writes Delta tables using
+`DeltaTableStore`. The dbt demo uses `DuckLakeTableStore` to write directly to
+`bronze`. DuckDB downloads the DuckLake extension on first use. The Databricks
 notebook supplies its own Unity Catalog adapter.
 
 ## Development environment
@@ -163,7 +165,7 @@ The manifest records schemas, row and null counts, and canonical content hashes.
 
 ## Notebooks
 
-- `notebooks/Generate SAP Mock Data.ipynb` calls the library with DuckLake storage.
+- `notebooks/Generate SAP Mock Data.ipynb` calls the library with Delta storage.
 - `notebooks/Explore SAP Mock Data.ipynb` reads and summarizes generated tables.
 - `notebooks/databricks/Generate SAP Mock Data.py` defines a notebook-local
   `SparkCatalogStore` and calls the same API.
