@@ -13,7 +13,7 @@ notebook supplies its own Unity Catalog adapter.
 
 ## Development environment
 
-The library supports Python 3.11.18 through 3.13. Nix is an optional way to provide Python and system tools. Python dependencies come from `pyproject.toml` and are locked in `uv.lock`.
+The library supports Python 3.11.18 through 3.14. Nix is an optional way to provide Python and system tools. Python dependencies come from `pyproject.toml` and are locked in `uv.lock`.
 
 ### Without Nix
 
@@ -73,6 +73,14 @@ Only the notebooks import PySpark. The library and CLI run without Java or
 Spark in either environment.
 
 ## DuckLake on S3 or MinIO
+
+On Python 3.14, install the optional `ducklake-client` extra to configure S3 storage and open the catalog through `ducklake-client`. From this directory:
+
+```sh
+uv sync --locked --python 3.14 --extra ducklake-client
+```
+
+For `uv run`, include `--python 3.14 --extra ducklake-client` instead of `--python 3.12` in the example below. Local catalogs always use DuckDB directly. Without the extra (including Python 3.11–3.13), S3 also uses DuckDB directly with the same CLI options.
 
 Keep the catalog file on disk. Without `--data-path`, the generator uses local storage. For the HASH demo, create the `hash-integrations` bucket and export `DBT_ENV_SECRET_S3_KEY` and `DBT_ENV_SECRET_S3_SECRET` in the same shell as the HASH runner. From Labs, use a fresh workspace and a unique prefix for each instance:
 

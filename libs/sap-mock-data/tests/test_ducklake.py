@@ -1,5 +1,6 @@
 import unittest
 from contextlib import closing
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -24,6 +25,33 @@ class DuckLakeStorageTests(unittest.TestCase):
                     catalog, data_path="s3://bucket/demo/", s3_endpoint=endpoint
                 )
             self.assertFalse(catalog.exists())
+
+    @unittest.skipUnless(find_spec("ducklake_client"), "requires ducklake-client extra")
+    def test_client_and_native_connections_share_s3_catalog(self):
+        # Attaching metadata alone needs no running object store.
+        from sap_mock_data.storage.ducklake import _connect
+
+        credentials = {
+            "DBT_ENV_SECRET_S3_KEY": "test",
+            "DBT_ENV_SECRET_S3_SECRET": "test",
+        }
+        with TemporaryDirectory() as root, patch.dict("os.environ", credentials):
+            catalog = Path(root) / "graph.ducklake"
+            prefix = "s3://example/demo/"
+            endpoint = "http://127.0.0.1:9000"
+            with closing(_connect(catalog, False, prefix, endpoint)) as client:
+                secret = client.execute(
+                    "SELECT scope FROM duckdb_secrets() WHERE name = 'lake_storage'"
+                ).fetchone()
+                self.assertEqual(secret, ([prefix],))
+            with (
+                patch("sap_mock_data.storage.ducklake.find_spec", return_value=None),
+                closing(_connect(catalog, True, prefix, endpoint)) as native,
+            ):
+                settings = native.execute(
+                    "SELECT data_path FROM ducklake_settings('lake')"
+                ).fetchone()
+                self.assertEqual(settings, (prefix,))
 
     def test_bronze_round_trip_and_schema_isolation(self):
         with TemporaryDirectory() as directory:

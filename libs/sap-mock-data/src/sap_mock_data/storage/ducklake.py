@@ -1,6 +1,7 @@
 """Local DuckLake metadata with bronze data on disk or in S3."""
 
 import os
+from importlib.util import find_spec
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -12,7 +13,7 @@ def _table(name: str) -> str:
     return 'bronze."' + name.lower().replace('"', '""') + '"'
 
 
-def _configure_s3(db, data_path: str, endpoint: str | None) -> None:
+def _s3_options(data_path: str, endpoint: str | None) -> dict:
     location = urlsplit(data_path)
     if (
         location.scheme != "s3"
@@ -24,11 +25,7 @@ def _configure_s3(db, data_path: str, endpoint: str | None) -> None:
     ):
         raise ValueError("Expected an S3 data path like s3://bucket/demo-prefix/")
     if not endpoint:
-        db.execute(
-            "CREATE TEMPORARY SECRET sap_data (TYPE s3, PROVIDER credential_chain, SCOPE $scope)",
-            {"scope": data_path},
-        )
-        return
+        return {}
 
     server = urlsplit(endpoint)
     if (
@@ -44,20 +41,66 @@ def _configure_s3(db, data_path: str, endpoint: str | None) -> None:
     secret = os.getenv("DBT_ENV_SECRET_S3_SECRET")
     if not key or not secret:
         raise ValueError("Set DBT_ENV_SECRET_S3_KEY and DBT_ENV_SECRET_S3_SECRET")
-    db.execute("LOAD httpfs")
-    db.execute(
-        """CREATE TEMPORARY SECRET sap_data (
-            TYPE s3, KEY_ID $key, SECRET $secret, SCOPE $scope,
-            ENDPOINT $endpoint, USE_SSL $tls, URL_STYLE 'path', REGION 'us-east-1'
-        )""",
-        {
-            "key": key,
-            "secret": secret,
-            "scope": data_path,
-            "endpoint": server.netloc,
-            "tls": server.scheme == "https",
-        },
-    )
+    return {
+        "key_id": key,
+        "secret_access_key": secret,
+        "endpoint": server.netloc,
+        "use_ssl": server.scheme == "https",
+        "url_style": "path",
+        "region": "us-east-1",
+    }
+
+
+def _connect(path: Path, read_only: bool, data_path: str | None, endpoint: str | None):
+    options = _s3_options(data_path, endpoint) if data_path else {}
+    if data_path and find_spec("ducklake_client") is not None:
+        from ducklake_client import DuckDBCatalog, DuckLake, S3Storage
+
+        location = urlsplit(data_path)
+        secret = {"scope": data_path}
+        if not endpoint:
+            secret["provider"] = "credential_chain"
+        lake = DuckLake(
+            catalog=DuckDBCatalog(path),
+            storage=S3Storage(
+                bucket=location.netloc,
+                prefix=location.path.lstrip("/"),
+                extra_secret_options=secret,
+                **options,
+            ),
+            attach_options={"read_only": True} if read_only else {},
+        )
+        return lake.connection
+
+    # Native DuckDB keeps local use and Python 3.11–3.13 independent of the extra.
+    db = duckdb.connect()
+    try:
+        params = {"catalog": f"ducklake:{path}"}
+        attach = ["READ_ONLY"] if read_only else []
+        if data_path:
+            if endpoint:
+                db.execute("LOAD httpfs")
+                db.execute(
+                    """CREATE TEMPORARY SECRET sap_data (
+                        TYPE s3, KEY_ID $key_id, SECRET $secret_access_key, SCOPE $scope,
+                        ENDPOINT $endpoint, USE_SSL $use_ssl, URL_STYLE $url_style, REGION $region
+                    )""",
+                    {"scope": data_path, **options},
+                )
+            else:
+                db.execute(
+                    "CREATE TEMPORARY SECRET sap_data (TYPE s3, PROVIDER credential_chain, SCOPE $scope)",
+                    {"scope": data_path},
+                )
+            if not path.exists() and not read_only:
+                attach.append("DATA_PATH $data_path")
+                params["data_path"] = data_path
+        suffix = f" ({', '.join(attach)})" if attach else ""
+        db.execute(f"ATTACH $catalog AS lake{suffix}", params)
+        return db
+    except Exception:
+        db.close()
+        raise
 
 
 class DuckLakeTableStore:
@@ -74,18 +117,10 @@ class DuckLakeTableStore:
         path = Path(catalog).expanduser().resolve()
         if not read_only:
             path.parent.mkdir(parents=True, exist_ok=True)
-        self.connection = duckdb.connect()
+        if data_path is not None:
+            data_path = data_path.rstrip("/") + "/"
+        self.connection = _connect(path, read_only, data_path, s3_endpoint)
         try:
-            params = {"catalog": f"ducklake:{path}"}
-            options = ["READ_ONLY"] if read_only else []
-            if data_path is not None:
-                data_path = data_path.rstrip("/") + "/"
-                _configure_s3(self.connection, data_path, s3_endpoint)
-                if not path.exists() and not read_only:
-                    options.append("DATA_PATH $data_path")
-                    params["data_path"] = data_path
-            suffix = f" ({', '.join(options)})" if options else ""
-            self.connection.execute(f"ATTACH $catalog AS lake{suffix}", params)
             self.connection.execute("USE lake")
             actual = self.connection.execute(
                 "SELECT data_path FROM ducklake_settings('lake')"
