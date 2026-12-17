@@ -72,6 +72,19 @@ uv run jupyter lab
 Only the notebooks import PySpark. The library and CLI run without Java or
 Spark in either environment.
 
+## DuckLake on S3 or MinIO
+
+Keep the catalog file on disk. Without `--data-path`, the generator uses local storage. For the HASH demo, create the `hash-integrations` bucket and export `DBT_ENV_SECRET_S3_KEY` and `DBT_ENV_SECRET_S3_SECRET` in the same shell as the HASH runner. From Labs, use a fresh workspace and a unique prefix for each instance:
+
+```sh
+workspace=../hash/var/integrations/sap-mock
+uv run --frozen --python 3.12 --project libs/sap-mock-data sap-mock generate \
+  "$workspace/graph.ducklake" --seed 42 --scale-factor 0.1 --scenarios demo \
+  --data-path s3://hash-integrations/sap-mock/ --s3-endpoint http://127.0.0.1:9000
+```
+
+This writes `bronze` directly and disables row inlining so even small tables use Parquet in object storage. Pass the same options to `sap-mock manifest` or a repeat generation. An existing catalog cannot switch storage locations. For AWS S3, omit `--s3-endpoint` to use DuckDB's AWS credential chain. Credentials are connection-scoped, not saved in the catalog.
+
 ## Library API
 
 ```python

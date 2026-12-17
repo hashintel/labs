@@ -46,16 +46,28 @@ def _scenario_configs(values: Sequence[str]) -> dict[str, str]:
     return configs
 
 
-def _open_store(path: Path, *, read_only: bool = False):
+def _open_store(path: Path, args: argparse.Namespace, *, read_only: bool = False):
+    if path.parts[:1] == ("s3:",):
+        raise ValueError("Pass a local .ducklake catalog and use --data-path for S3")
     # Existing directories are Delta warehouses, even if named *.ducklake.
     if path.is_file() or (path.suffix.lower() == ".ducklake" and not path.is_dir()):
-        return closing(DuckLakeTableStore(path, read_only=read_only))
+        return closing(
+            DuckLakeTableStore(
+                path,
+                read_only=read_only,
+                data_path=args.data_path,
+                s3_endpoint=args.s3_endpoint,
+            )
+        )
+    if args.data_path or args.s3_endpoint:
+        raise ValueError("S3 storage requires a local .ducklake catalog file")
     return nullcontext(DeltaTableStore(path))
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="sap-mock", description="Generate and inspect synthetic SAP tables in Delta or DuckLake."
+        prog="sap-mock",
+        description="Generate and inspect synthetic SAP tables in Delta or DuckLake.",
     )
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {version('sap-mock-data')}"
@@ -107,6 +119,15 @@ def _parser() -> argparse.ArgumentParser:
     manifest.add_argument("warehouse", type=Path, help=storage_help)
     manifest.add_argument("--output", type=Path)
     manifest.add_argument("--integrity", action="store_true")
+    for command in (generate, manifest):
+        command.add_argument(
+            "--data-path",
+            help="DuckLake data prefix (s3://bucket/prefix/); default: local files",
+        )
+        command.add_argument(
+            "--s3-endpoint",
+            help="MinIO URL using DBT_ENV_SECRET_S3_KEY and DBT_ENV_SECRET_S3_SECRET; default: AWS credential chain",
+        )
     return parser
 
 
@@ -150,9 +171,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 generate_dirty_data=args.dirty_data,
                 dirty_data_rate=args.dirty_data_rate,
             )
+            output_store = _open_store(args.output, args)
         except (argparse.ArgumentTypeError, ValueError) as error:
             parser.error(str(error))
-        with _open_store(args.output) as store:
+        with output_store as store:
             result = generate_dataset(config, store)
             if args.manifest:
                 _write_json(build_manifest(store), args.manifest)
@@ -162,7 +184,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
 
-    with _open_store(args.warehouse, read_only=True) as store:
+    try:
+        input_store = _open_store(args.warehouse, args, read_only=True)
+    except ValueError as error:
+        parser.error(str(error))
+    with input_store as store:
         payload: dict[str, object] = build_manifest(store)
         if args.integrity:
             payload["integrity"] = integrity_report(store)
