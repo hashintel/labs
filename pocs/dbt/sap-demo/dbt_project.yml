@@ -1,10 +1,6 @@
 name: sap_graph
 version: "1.0.0"
-profile: hash_graph
-vars:
-  hash_instance: sap-mock
-info_schema:
-  version: 1
+profile: sap
 models:
   sap_graph:
     +materialized: table

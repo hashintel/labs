@@ -3,3 +3,5 @@ target/
 logs/
 work/
 dbt_internal_packages/
+dbt_packages/
+*.ducklake*
