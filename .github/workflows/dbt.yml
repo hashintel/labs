@@ -1,0 +1,65 @@
+name: SAP dbt
+
+on:
+  pull_request:
+    paths:
+      - libs/sap-mock-data/**
+      - pocs/dbt/**
+      - .github/workflows/dbt.yml
+  push:
+    branches: [main]
+    paths:
+      - libs/sap-mock-data/**
+      - pocs/dbt/**
+      - .github/workflows/dbt.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test SAP models
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: pocs/dbt/sap-demo
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7.6.0
+        with:
+          version: '0.13.16'
+      - name: Install dbt OSS and matching DuckDB driver
+        run: |
+          uv tool install --exclude-newer '7 days' --python 3.12 dbt-oss==2.0.15
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o driver.tar.gz https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-shared-libs-linux-amd64.tar.gz
+          echo 'e25502612fed533a243b61f23a2a574daad030e7e88906222a5f0ab30d06769e  driver.tar.gz' | sha256sum -c -
+          tar -xzf driver.tar.gz libduckdb.so
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Generate SAP bronze tables
+        run: |
+          uv run --frozen --python 3.12 --project ../../../libs/sap-mock-data \
+            sap-mock generate "$RUNNER_TEMP/sap.ducklake" --seed 42 --scale-factor 0.1 --scenarios demo
+      - name: Build and test SAP models
+        env:
+          DBT_PROFILES_DIR: ${{ github.workspace }}/pocs/dbt
+          SAP_CATALOG: ${{ runner.temp }}/sap.ducklake
+          DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+        run: |
+          dbt deps
+          dbt build --select package:sap_graph --warn-error-options '{"error":["NoNodesForSelectionCriteria"]}'
+      - name: Upload dbt manifest
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          archive: false
+          path: pocs/dbt/sap-demo/target/manifest.json
+          if-no-files-found: error

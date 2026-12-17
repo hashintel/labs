@@ -1,0 +1,4 @@
+packages:
+- local: ../mapping-metadata
+  name: hash_graph
+sha1_hash: 1cbb4864524f5c342ad19cc15dc84798a785cbba

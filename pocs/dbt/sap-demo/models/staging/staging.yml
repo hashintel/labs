@@ -1,0 +1,7 @@
+models:
+  - name: stg_vbak
+    columns:
+      - name: vbeln
+        data_tests: [not_null, unique]
+      - name: waerk
+        data_tests: [not_null]

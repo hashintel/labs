@@ -1,0 +1,10 @@
+sap:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "ducklake:{{ env_var('SAP_CATALOG', 'sap.ducklake') }}"
+      database: sap
+      schema: silver
+      threads: 1
+      extensions: [ducklake]
