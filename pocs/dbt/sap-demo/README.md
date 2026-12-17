@@ -16,7 +16,7 @@ dbt deps
 dbt build --select package:sap_graph
 ```
 
-Skip generation to reuse the same bronze snapshot. CI runs these steps on changes to the generator or dbt project and uploads the manifest as `sap-mappings`.
+Skip generation to reuse the same bronze snapshot. CI runs these steps on changes to the generator or dbt project and publishes `manifest.json` as a directly downloadable artifact on the workflow run.
 
 ## Read the mappings
 
