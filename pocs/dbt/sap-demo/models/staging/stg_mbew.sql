@@ -4,6 +4,7 @@ SELECT
     '' AS "BWTAR",
     "BKLAS",
     "VPRSV",
+    upper(trim("WAERS")) AS "WAERS",
     "STPRS",
     "VERPR",
     "PEINH"

@@ -36,13 +36,13 @@ models:
           meta:
             hash:
               property_type: https://hash.ai/@h/types/property-type/standard-price/v/1
-              currency: _currency
+              currency: WAERS
       - name: VERPR
         config:
           meta:
             hash:
               property_type: https://hash.ai/@h/types/property-type/moving-average-price/v/1
-              currency: _currency
+              currency: WAERS
       - name: PEINH
         config:
           meta:

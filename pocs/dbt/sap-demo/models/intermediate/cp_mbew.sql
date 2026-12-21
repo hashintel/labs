@@ -15,16 +15,9 @@ WITH
         ) FROM step_mbew_gate
     ),
 
-    step_mbew_currency AS (
-        SELECT
-            i.*,
-            'CHF' AS "_currency"
-        FROM step_mbew_norm AS i
-    ),
-
     step_mbew_dedup AS (
         SELECT DISTINCT ON ("MATNR", "BWKEY", "BWTAR") *
-        FROM step_mbew_currency
+        FROM step_mbew_norm
     )
 
 SELECT * FROM step_mbew_dedup
