@@ -39,7 +39,14 @@ WITH
     ),
 
     step_makt_dedup AS (
+        -- Prefer a usable English description, then a stable language and text order.
         SELECT DISTINCT ON ("MATNR") * FROM step_makt_gate
+        ORDER BY
+            "MATNR" ASC,
+            nullif(trim("MAKTX"), '') IS NULL ASC,
+            upper(trim("SPRAS")) IN ('E', 'EN') DESC NULLS LAST,
+            "SPRAS" ASC,
+            "MAKTX" ASC
     ),
 
     step_makt_language AS (
