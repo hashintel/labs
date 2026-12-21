@@ -1,6 +1,6 @@
 # dbt demos
 
-Start with [one team, one property](minimal/README.md) to see how SQL and YAML become gold tables. For larger examples, see [SAP](sap-demo/README.md) and [TPC-H](tpch-demo/README.md).
+Start with [one team, one property](minimal/README.md) to see how SQL and YAML become gold tables. For a larger example, see [SAP](sap-demo/README.md).
 
 ## Validate HASH mappings
 

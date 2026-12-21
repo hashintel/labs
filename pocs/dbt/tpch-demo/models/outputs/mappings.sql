@@ -1,1 +1,0 @@
-{{ hash_projection.mappings() }}
