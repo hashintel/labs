@@ -1,0 +1,13 @@
+models:
+  - name: edge_marc_matnr_relates_to_material
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-material/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/site-material-data/v/1
+            identity: [MATNR, WERKS]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [MATNR]

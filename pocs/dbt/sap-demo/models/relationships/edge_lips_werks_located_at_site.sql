@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('located-at', [
-    hash_graph.left('delivery-item', '_sap_id', ['LIPS.POSNR', 'LIPS.VBELN'], 'Construct composite ID'),
-    hash_graph.right('site', '_target_werks', 'T001W.WERKS', 'SQL expression'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_lips') }}),
 
@@ -10,7 +5,8 @@ WITH
 
     step_lips_werks_filter AS (
         SELECT
-            src._sap_id,
+            src."VBELN",
+            src."POSNR",
             target."WERKS" AS _target_werks
         FROM src
         INNER JOIN target ON trim(src."WERKS") = target."WERKS"

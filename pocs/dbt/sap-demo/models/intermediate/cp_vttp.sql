@@ -1,9 +1,3 @@
-{{ config(meta=hash_graph.entity('shipment-item', [
-    hash_graph.identity('_sap_id', ['VTTP.TKNUM', 'VTTP.TPNUM'], 'Construct composite ID'),
-    hash_graph.property('shipment-item-number', 'TPNUM', 'VTTP.TPNUM'),
-    hash_graph.property('delivery-number', 'VBELN', 'VTTP.VBELN', 'Normalize identifier'),
-])) }}
-
 WITH
     likp_ref AS (SELECT * FROM {{ ref('cp_likp') }}),
 
@@ -13,12 +7,9 @@ WITH
         WHERE regexp_replace(trim(i."VBELN"), '^0+(.)', '\1') IN (SELECT "VBELN" FROM likp_ref)
     ),
 
-    step_vttp_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "TKNUM", "TPNUM"))
-
-            concat_ws('::', "TKNUM", "TPNUM")::VARCHAR AS "_sap_id",
-            *
+    step_vttp_dedup AS (
+        SELECT DISTINCT ON ("TKNUM", "TPNUM") *
         FROM step_vttp_gate
     )
 
-SELECT * FROM step_vttp_id
+SELECT * FROM step_vttp_dedup

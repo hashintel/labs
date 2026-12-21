@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('posted-against', [
-    hash_graph.left('material-document', '_sap_id', ['MATDOC.BUDAT', 'MATDOC.MBLNR', 'MATDOC.MJAHR', 'MATDOC.SHKZG', 'MATDOC.ZEILE'], 'Construct composite ID'),
-    hash_graph.right('production-order', 'AUFNR', 'MATDOC.AUFNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_matdoc') }}),
 

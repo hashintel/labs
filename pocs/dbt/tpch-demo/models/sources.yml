@@ -1,0 +1,12 @@
+sources:
+  - name: tpch
+    schema: "{{ env_var('HASH_DBT_BRONZE_SCHEMA', 'bronze') }}"
+    tables:
+      - name: region
+      - name: nation
+      - name: customer
+      - name: supplier
+      - name: orders
+      - name: lineitem
+      - name: part
+      - name: partsupp

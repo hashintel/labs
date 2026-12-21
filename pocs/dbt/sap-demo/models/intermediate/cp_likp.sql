@@ -1,15 +1,3 @@
-{{ config(meta=hash_graph.entity('delivery', [
-    hash_graph.identity('VBELN', 'LIKP.VBELN', 'Normalize identifier'),
-    hash_graph.property('delivery-number', 'VBELN', 'LIKP.VBELN', 'Normalize identifier'),
-    hash_graph.property('delivery-type', 'LFART', 'LIKP.LFART'),
-    hash_graph.property('shipping-point', 'VSTEL', [], 'Unavailable in mock'),
-    hash_graph.property('incoterms', 'INCO1', [], 'Unavailable in mock'),
-    hash_graph.property('scheduled-delivery-date', 'LFDAT', 'LIKP.LFDAT', data_type='date'),
-    hash_graph.property('planned-goods-issue-date', 'WADAT', [], 'Unavailable in mock', data_type='date'),
-    hash_graph.property('actual-goods-issue-date', 'WADAT_IST', [], 'Unavailable in mock', data_type='date'),
-    hash_graph.property('picking-date', 'KODAT', [], 'Unavailable in mock', data_type='date'),
-])) }}
-
 WITH
     lips_keys_ref AS (SELECT * FROM {{ ref('cp_lips_keys') }}),
 

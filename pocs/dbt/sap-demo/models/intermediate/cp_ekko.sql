@@ -1,13 +1,3 @@
-{{ config(meta=hash_graph.entity('purchase-order', [
-    hash_graph.identity('EBELN', 'EKKO.EBELN', 'Normalize identifier'),
-    hash_graph.property('purchase-order-number', 'EBELN', 'EKKO.EBELN', 'Normalize identifier'),
-    hash_graph.property('order-date', 'BEDAT', 'EKKO.BEDAT', data_type='date'),
-    hash_graph.property('purchasing-document-type', 'BSART', 'EKKO.BSART'),
-    hash_graph.property('purchasing-organization', 'EKORG', 'EKKO.EKORG'),
-    hash_graph.property('purchasing-group', 'EKGRP', 'EKKO.EKGRP'),
-    hash_graph.property('currency-code', 'WAERK', 'EKKO.WAERS'),
-])) }}
-
 WITH
     ekpo_keys_ref AS (SELECT * FROM {{ ref('cp_ekpo_keys') }}),
 

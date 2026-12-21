@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('delivers', [
-    hash_graph.left('delivery-item', '_sap_id', ['LIPS.POSNR', 'LIPS.VBELN'], 'Construct composite ID'),
-    hash_graph.right('batch', '_target_id', 'MCHA.CHARG', 'SQL expression'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_lips') }}),
 
@@ -10,10 +5,11 @@ WITH
 
     step_lips_delivers_batch_filter AS (
         SELECT
-            src._sap_id,
-            target."_sap_id" AS _target_id
+            src."VBELN",
+            src."POSNR",
+            target."CHARG"
         FROM src
-        INNER JOIN target ON trim(src."CHARG") = target."_sap_id"
+        INNER JOIN target ON trim(src."CHARG") = target."CHARG"
         WHERE trim(src."CHARG") != ''
     )
 

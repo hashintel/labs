@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('fulfills', [
-    hash_graph.left('material-reservation', '_sap_id', ['RESB.RSNUM', 'RESB.RSPOS'], 'Construct composite ID'),
-    hash_graph.right('production-order', 'AUFNR', 'RESB.RSNUM', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_resb') }}),
 

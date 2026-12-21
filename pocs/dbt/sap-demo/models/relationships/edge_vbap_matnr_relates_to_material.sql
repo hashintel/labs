@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-material', [
-    hash_graph.left('sales-order-item', '_sap_id', ['VBAP.POSNR', 'VBAP.VBELN'], 'Construct composite ID'),
-    hash_graph.right('material', 'MATNR', 'VBAP.MATNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_vbap') }}),
 

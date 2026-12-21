@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-line-item', [
-    hash_graph.left('bill-of-materials', '_bom_id', ['STKO.STLAL', 'STKO.STLNR'], 'Construct composite ID'),
-    hash_graph.right('bill-of-materials-item', '_item_id', ['STPO.STLKN', 'STPO.STLNR', 'STPO.STLTY'], 'Construct composite ID'),
-])) }}
-
 WITH
     bom AS (SELECT * FROM {{ ref('cp_stko') }}),
 
@@ -10,8 +5,10 @@ WITH
 
     step_stko_has_line_item_join AS (
         SELECT
-            bom."_sap_id" AS _bom_id,
-            item."_sap_id" AS _item_id
+            bom."STLNR",
+            bom."STLAL",
+            item."STLTY",
+            item."STLKN"
         FROM bom
         INNER JOIN item ON bom."STLTY" = item."STLTY" AND bom."STLNR" = item."STLNR"
     )

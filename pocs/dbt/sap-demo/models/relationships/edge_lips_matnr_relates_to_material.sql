@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-material', [
-    hash_graph.left('delivery-item', '_sap_id', ['LIPS.POSNR', 'LIPS.VBELN'], 'Construct composite ID'),
-    hash_graph.right('material', 'MATNR', 'LIPS.MATNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_lips') }}),
 

@@ -1,13 +1,3 @@
-{{ config(meta=hash_graph.entity('production-order', [
-    hash_graph.identity('AUFNR', 'AFKO.AUFNR', 'Normalize identifier'),
-    hash_graph.property('production-order-number', 'AUFNR', 'AFKO.AUFNR', 'Normalize identifier'),
-    hash_graph.property('scheduled-start-date', 'GSTRS', 'AFKO.GSTRP', data_type='date'),
-    hash_graph.property('scheduled-finish-date', 'FTRMP', [], 'Unavailable in mock', data_type='date'),
-    hash_graph.property('actual-start-date', 'GSTRI', [], 'Unavailable in mock', data_type='date'),
-    hash_graph.property('actual-finish-date', 'GETRI', [], 'Unavailable in mock', data_type='date'),
-    hash_graph.property('alternative-bom', 'STLAL', [], 'Unavailable in mock'),
-])) }}
-
 WITH
     afpo_keys_ref AS (SELECT * FROM {{ ref('cp_afpo_keys') }}),
 

@@ -1,9 +1,3 @@
-{{ config(meta=hash_graph.entity('production-order-item', [
-    hash_graph.identity('_sap_id', 'AFKO.AUFNR', 'Construct composite ID'),
-    hash_graph.property('production-quantity', 'PSMNG', 'AFKO.GAMNG', 'SQL expression', quantity='MEINS'),
-    hash_graph.property('goods-receipt-quantity', 'WEMNG', 'AFKO.IGMNG', 'SQL expression', quantity='MEINS'),
-])) }}
-
 WITH
     afko_ref AS (SELECT * FROM {{ ref('cp_afko') }}),
 
@@ -21,12 +15,9 @@ WITH
         ) FROM step_afpo_gate
     ),
 
-    step_afpo_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "AUFNR", "POSNR"))
-
-            concat_ws('::', "AUFNR", "POSNR")::VARCHAR AS "_sap_id",
-            *
+    step_afpo_dedup AS (
+        SELECT DISTINCT ON ("AUFNR", "POSNR") *
         FROM step_afpo_norm
     )
 
-SELECT * FROM step_afpo_id
+SELECT * FROM step_afpo_dedup

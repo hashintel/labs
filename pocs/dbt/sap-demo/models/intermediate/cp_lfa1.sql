@@ -1,9 +1,3 @@
-{{ config(meta=hash_graph.entity('vendor', [
-    hash_graph.identity('LIFNR', 'LFA1.LIFNR', 'Normalize identifier'),
-    hash_graph.property('vendor-number', 'LIFNR', 'LFA1.LIFNR', 'Normalize identifier'),
-    hash_graph.property('https://blockprotocol.org/@blockprotocol/types/property-type/name/v/1', 'NAME1', 'LFA1.NAME1'),
-])) }}
-
 WITH
     ekko_ref AS (SELECT * FROM {{ ref('cp_ekko') }}),
 

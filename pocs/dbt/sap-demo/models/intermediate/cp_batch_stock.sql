@@ -5,7 +5,7 @@ WITH
 
     step_mchb_gate AS (
         SELECT i.* FROM {{ ref('stg_mchb') }} AS i
-        WHERE trim(i."CHARG") IN (SELECT "_sap_id" FROM batch_ref)
+        WHERE trim(i."CHARG") IN (SELECT "CHARG" FROM batch_ref)
             AND trim(i."WERKS") IN (SELECT "WERKS" FROM site_ref)
     )
 

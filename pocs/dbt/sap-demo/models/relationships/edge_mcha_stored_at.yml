@@ -1,0 +1,38 @@
+models:
+  - name: edge_mcha_stored_at
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/stored-at/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/batch/v/1
+            identity: [_src_charg]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/site/v/1
+            identity: [_target_werks]
+    columns:
+      - name: CLABS
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/stock-quantity/v/1
+              quantity: MEINS
+      - name: CINSM
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/quality-inspection-stock/v/1
+              quantity: MEINS
+      - name: CEINM
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/restricted-use-stock/v/1
+              quantity: MEINS
+      - name: CSPEM
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/blocked-stock/v/1
+              quantity: MEINS

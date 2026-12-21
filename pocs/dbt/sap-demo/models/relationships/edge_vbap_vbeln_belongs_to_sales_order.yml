@@ -1,0 +1,13 @@
+models:
+  - name: edge_vbap_vbeln_belongs_to_sales_order
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-line-item/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/sales-order/v/1
+            identity: [VBELN]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/sales-order-item/v/1
+            identity: [VBELN, POSNR]

@@ -1,0 +1,13 @@
+models:
+  - name: edge_vbap_werks_located_at_site
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/located-at/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/sales-order-item/v/1
+            identity: [VBELN, POSNR]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/site/v/1
+            identity: [_target_werks]

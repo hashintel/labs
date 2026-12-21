@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-material', [
-    hash_graph.left('bill-of-materials-item', '_sap_id', ['STPO.STLKN', 'STPO.STLNR', 'STPO.STLTY'], 'Construct composite ID'),
-    hash_graph.right('material', 'IDNRK', 'STPO.IDNRK', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_stpo') }}),
 

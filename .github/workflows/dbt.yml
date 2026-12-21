@@ -37,6 +37,11 @@ jobs:
       - uses: astral-sh/setup-uv@v7.6.0
         with:
           version: '0.13.16'
+      - name: Lint dbt SQL
+        working-directory: pocs/dbt
+        run: |
+          uv tool install --exclude-newer '7 days' --python 3.12 sqlfluff==4.5.0
+          sqlfluff lint --warn-unused-ignores .
       - name: Install dbt OSS and matching DuckDB driver
         run: |
           uv tool install --exclude-newer '7 days' --python 3.12 dbt-oss==2.0.15
@@ -56,7 +61,21 @@ jobs:
           DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
         run: |
           dbt deps
-          dbt build --select package:sap_graph --warn-error-options '{"error":["NoNodesForSelectionCriteria"]}'
+          dbt build --warn-error-options '{"error":["NoNodesForSelectionCriteria"]}'
+      - name: Verify the SAP manifest contract
+        run: |
+          jq -e '
+            [.nodes[] | select(.resource_type == "model" and .meta.hash != null)] as $outputs |
+            ([.nodes[] | select(.resource_type == "model" and .schema == "gold") | .unique_id] | sort) ==
+              ["model.sap_graph.entities", "model.sap_graph.links", "model.sap_graph.mappings"] and
+            ([$outputs[] | select(.meta.hash.kind == "entity")] | length) == 21 and
+            ([$outputs[] | select(.meta.hash.kind == "link")] | length) == 36 and
+            ([$outputs[].columns[].meta.hash.property_type | strings] | length) == 131 and
+            (.nodes["model.sap_graph.cp_vbap"] |
+              .meta.hash.identity == ["VBELN", "POSNR"] and
+              .columns.NETWR.meta.hash.currency == "WAERS" and
+              .columns.KWMENG.meta.hash.quantity == "VRKME")
+          ' target/manifest.json
       - name: Upload dbt manifest
         uses: actions/upload-artifact@v7.0.2
         with:

@@ -1,13 +1,3 @@
-{{ config(meta=hash_graph.entity('shipment', [
-    hash_graph.identity('TKNUM', 'VTTK.TKNUM', 'Normalize identifier'),
-    hash_graph.property('shipment-number', 'TKNUM', 'VTTK.TKNUM', 'Normalize identifier'),
-    hash_graph.property('route', 'ROUTE', 'VTTK.ROUTE'),
-    hash_graph.property('actual-departure-date', 'DATBG', 'VTTK.DTTRG', data_type='date'),
-    hash_graph.property('actual-shipment-completion-date', 'DTABF', 'VTTK.DTDIS', data_type='date'),
-    hash_graph.property('actual-shipment-end-date', 'DATEN', [], 'Unavailable in mock', data_type='date'),
-    hash_graph.property('planned-shipment-end-date', 'DPTEN', [], 'Unavailable in mock', data_type='date'),
-])) }}
-
 WITH
     vttp_ref AS (SELECT * FROM {{ ref('cp_vttp') }}),
 

@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('produces', [
-    hash_graph.left('production-order-item', '_sap_id', 'AFKO.AUFNR', 'Construct composite ID'),
-    hash_graph.right('material', 'MATNR', 'AFKO.PLNBEZ', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_afpo') }}),
 

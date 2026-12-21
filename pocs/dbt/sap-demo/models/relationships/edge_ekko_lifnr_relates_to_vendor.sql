@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-vendor', [
-    hash_graph.left('purchase-order', 'EBELN', 'EKKO.EBELN', 'Normalize identifier'),
-    hash_graph.right('vendor', 'LIFNR', 'EKKO.LIFNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_ekko') }}),
 

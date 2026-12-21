@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('fulfills', [
-    hash_graph.left('delivery-item', '_sap_id', ['LIPS.POSNR', 'LIPS.VBELN'], 'Construct composite ID'),
-    hash_graph.right('sales-order-item', '_target_id', ['VBAP.POSNR', 'VBAP.VBELN'], 'Construct composite ID'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_lips') }}),
 
@@ -10,8 +5,10 @@ WITH
 
     step_lips_vgpos_filter AS (
         SELECT
-            src._sap_id,
-            target._sap_id AS _target_id
+            src."VBELN",
+            src."POSNR",
+            target."VBELN" AS "VGBEL",
+            target."POSNR" AS "VGPOS"
         FROM src
         INNER JOIN target ON src."VGBEL" = target."VBELN" AND src."VGPOS" = target."POSNR"
     )

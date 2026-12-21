@@ -1,12 +1,3 @@
-{{ config(meta=hash_graph.link('stored-at', [
-    hash_graph.left('batch', '_src_charg', 'MCHA.CHARG', 'SQL expression'),
-    hash_graph.right('site', '_target_werks', 'T001W.WERKS', 'SQL expression'),
-    hash_graph.property('stock-quantity', 'CLABS', ['MARA.MEINS', 'MCHA.CLABS'], 'Sum by batch and site', quantity='MEINS'),
-    hash_graph.property('quality-inspection-stock', 'CINSM', ['MARA.MEINS', 'MCHA.CINSM'], 'Sum by batch and site', quantity='MEINS'),
-    hash_graph.property('restricted-use-stock', 'CEINM', ['MARA.MEINS', 'MCHA.CEINM'], 'Sum by batch and site', quantity='MEINS'),
-    hash_graph.property('blocked-stock', 'CSPEM', ['MARA.MEINS', 'MCHA.CSPEM'], 'Sum by batch and site', quantity='MEINS'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_batch_stock') }}),
 

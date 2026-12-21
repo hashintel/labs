@@ -1,0 +1,69 @@
+models:
+  - name: cp_vbak
+    config:
+      meta:
+        hash:
+          kind: entity
+          entity_type: https://hash.ai/@h/types/entity-type/sales-order/v/1
+          identity: [sales-order-number]
+    columns:
+      - name: sales-order-number
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/sales-order-number/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: sales-document-type
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/sales-document-type/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: sales-organization
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/sales-organization/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: distribution-channel
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/distribution-channel/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: division
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/division/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: customer-reference
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/customer-reference/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: currency-code
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/currency-code/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: net-value
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/net-value/v/1
+              currency: currency-code
+      - name: order-date
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/order-date/v/1
+              data_type: https://hash.ai/@h/types/data-type/date/v/1
+      - name: requested-delivery-date
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/requested-delivery-date/v/1
+              data_type: https://hash.ai/@h/types/data-type/date/v/1

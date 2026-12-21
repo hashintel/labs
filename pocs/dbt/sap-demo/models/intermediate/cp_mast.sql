@@ -6,12 +6,9 @@ WITH
         ) FROM {{ ref('stg_mast') }}
     ),
 
-    step_mast_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "MATNR", "WERKS", "STLAN"))
-
-            concat_ws('::', "MATNR", "WERKS", "STLAN")::VARCHAR AS "_sap_id",
-            *
+    step_mast_dedup AS (
+        SELECT DISTINCT ON ("MATNR", "WERKS", "STLAN") *
         FROM step_mast_norm
     )
 
-SELECT * FROM step_mast_id
+SELECT * FROM step_mast_dedup

@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-material', [
-    hash_graph.left('bill-of-materials', '_bom_id', ['STKO.STLAL', 'STKO.STLNR'], 'Construct composite ID'),
-    hash_graph.right('material', 'MATNR', 'MAST.MATNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_mast') }}),
 
@@ -12,7 +7,8 @@ WITH
 
     step_bom_has_product_join AS (
         SELECT
-            bom._sap_id AS _bom_id,
+            bom."STLNR",
+            bom."STLAL",
             src."MATNR"
         FROM src
         INNER JOIN bom ON src."STLNR" = bom."STLNR" AND src."STLAL" = bom."STLAL"

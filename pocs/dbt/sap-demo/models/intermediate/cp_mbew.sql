@@ -1,14 +1,3 @@
-{{ config(meta=hash_graph.entity('material-valuation', [
-    hash_graph.identity('_sap_id', ['MBEW.BWKEY', 'MBEW.MATNR'], 'Construct composite ID'),
-    hash_graph.property('valuation-area', 'BWKEY', 'MBEW.BWKEY', 'SQL expression'),
-    hash_graph.property('valuation-type', 'BWTAR', [], 'Constant'),
-    hash_graph.property('valuation-class', 'BKLAS', 'MBEW.BKLAS'),
-    hash_graph.property('price-control-indicator', 'VPRSV', 'MBEW.VPRSV'),
-    hash_graph.property('standard-price', 'STPRS', 'MBEW.STPRS', 'SQL expression', currency='_currency'),
-    hash_graph.property('moving-average-price', 'VERPR', 'MBEW.VERPR', 'SQL expression', currency='_currency'),
-    hash_graph.property('price-unit', 'PEINH', 'MBEW.PEINH', data_type='number'),
-])) }}
-
 WITH
     makt_ref AS (SELECT * FROM {{ ref('cp_makt') }}),
 
@@ -33,12 +22,9 @@ WITH
         FROM step_mbew_norm AS i
     ),
 
-    step_mbew_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "MATNR", "BWKEY", "BWTAR"))
-
-            concat_ws('::', "MATNR", "BWKEY", "BWTAR")::VARCHAR AS "_sap_id",
-            *
+    step_mbew_dedup AS (
+        SELECT DISTINCT ON ("MATNR", "BWKEY", "BWTAR") *
         FROM step_mbew_currency
     )
 
-SELECT * FROM step_mbew_id
+SELECT * FROM step_mbew_dedup

@@ -1,10 +1,3 @@
-{{ config(meta=hash_graph.entity('delivery-item', [
-    hash_graph.identity('_sap_id', ['LIPS.POSNR', 'LIPS.VBELN'], 'Construct composite ID'),
-    hash_graph.property('item-number', 'POSNR', 'LIPS.POSNR', 'Normalize identifier'),
-    hash_graph.property('delivered-quantity', 'LFIMG', 'LIPS.LFIMG', 'SQL expression', quantity='VRKME'),
-    hash_graph.property('batch-number', 'CHARG', [], 'Unavailable in mock'),
-])) }}
-
 WITH
     likp_ref AS (SELECT * FROM {{ ref('cp_likp') }}),
 
@@ -27,12 +20,9 @@ WITH
         ) FROM step_lips_gate
     ),
 
-    step_lips_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "VBELN", "POSNR"))
-
-            concat_ws('::', "VBELN", "POSNR")::VARCHAR AS "_sap_id",
-            *
+    step_lips_dedup AS (
+        SELECT DISTINCT ON ("VBELN", "POSNR") *
         FROM step_lips_norm
     )
 
-SELECT * FROM step_lips_id
+SELECT * FROM step_lips_dedup

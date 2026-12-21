@@ -1,0 +1,13 @@
+models:
+  - name: edge_ekpo_matnr_relates_to_material
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/procures/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/purchase-order-item/v/1
+            identity: [EBELN, EBELP]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [MATNR]

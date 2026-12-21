@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('procures', [
-    hash_graph.left('purchase-order-item', '_sap_id', ['EKPO.EBELN', 'EKPO.EBELP'], 'Construct composite ID'),
-    hash_graph.right('material', 'MATNR', 'EKPO.MATNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_ekpo') }}),
 

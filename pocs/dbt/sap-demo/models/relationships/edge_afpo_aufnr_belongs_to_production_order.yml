@@ -1,0 +1,13 @@
+models:
+  - name: edge_afpo_aufnr_belongs_to_production_order
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-line-item/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/production-order/v/1
+            identity: [AUFNR]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/production-order-item/v/1
+            identity: [AUFNR, POSNR]

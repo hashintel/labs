@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('moves', [
-    hash_graph.left('material-document', '_sap_id', ['MATDOC.BUDAT', 'MATDOC.MBLNR', 'MATDOC.MJAHR', 'MATDOC.SHKZG', 'MATDOC.ZEILE'], 'Construct composite ID'),
-    hash_graph.right('material', 'MATNR', 'MATDOC.MATNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_matdoc') }}),
 

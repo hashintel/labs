@@ -1,9 +1,3 @@
-{{ config(meta=hash_graph.link('of-material', [
-    hash_graph.left('batch', '_src_charg', 'MCHA.CHARG', 'SQL expression'),
-    hash_graph.right('material', '_target_matnr', 'MAKT.MATNR', 'Normalize identifier'),
-    hash_graph.property('expiry-date', 'VFDAT', 'MCHA.VFDAT', data_type='date'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_batch_pairs') }}),
 

@@ -1,14 +1,3 @@
-{{ config(meta=hash_graph.entity('site', [
-    hash_graph.identity('WERKS', 'T001W.WERKS', 'SQL expression'),
-    hash_graph.property('https://blockprotocol.org/@blockprotocol/types/property-type/name/v/1', 'NAME1', 'T001W.NAME1', 'SQL expression'),
-    hash_graph.property('site-code', 'WERKS', 'T001W.WERKS', 'SQL expression'),
-    hash_graph.property('street-address', 'STRAS', 'T001W.STRAS', 'SQL expression'),
-    hash_graph.property('city', 'ORT01', 'T001W.ORT01', 'SQL expression'),
-    hash_graph.property('region', 'REGIO', 'T001W.REGIO', 'SQL expression'),
-    hash_graph.property('postal-code', 'PSTLZ', 'T001W.PSTLZ', 'SQL expression'),
-    hash_graph.property('country', 'LAND1', 'T001W.LAND1', 'SQL expression'),
-])) }}
-
 WITH
     matdoc_ref AS (SELECT * FROM {{ ref('cp_matdoc') }}),
 

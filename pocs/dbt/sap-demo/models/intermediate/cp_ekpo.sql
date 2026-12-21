@@ -1,10 +1,3 @@
-{{ config(meta=hash_graph.entity('purchase-order-item', [
-    hash_graph.identity('_sap_id', ['EKPO.EBELN', 'EKPO.EBELP'], 'Construct composite ID'),
-    hash_graph.property('item-number', 'EBELP', 'EKPO.EBELP', 'Normalize identifier'),
-    hash_graph.property('order-quantity', 'MENGE', ['EKPO.MEINS', 'EKPO.MENGE'], quantity='MEINS'),
-    hash_graph.property('unit-of-measure', 'MEINS', 'EKPO.MEINS'),
-])) }}
-
 WITH
     ekko_ref AS (SELECT * FROM {{ ref('cp_ekko') }}),
 
@@ -23,12 +16,9 @@ WITH
         ) FROM step_ekpo_gate
     ),
 
-    step_ekpo_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "EBELN", "EBELP"))
-
-            concat_ws('::', "EBELN", "EBELP")::VARCHAR AS "_sap_id",
-            *
+    step_ekpo_dedup AS (
+        SELECT DISTINCT ON ("EBELN", "EBELP") *
         FROM step_ekpo_norm
     )
 
-SELECT * FROM step_ekpo_id
+SELECT * FROM step_ekpo_dedup

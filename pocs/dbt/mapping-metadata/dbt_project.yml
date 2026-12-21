@@ -1,3 +1,0 @@
-# Keep the existing macro namespace used by the SAP models.
-name: hash_graph
-version: '1.0.0'

@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-customer', [
-    hash_graph.left('sales-order', 'VBELN', 'VBAK.VBELN', 'Normalize identifier'),
-    hash_graph.right('customer', 'KUNNR', 'VBAK.KUNNR', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_vbak') }}),
 

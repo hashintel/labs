@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('has-line-item', [
-    hash_graph.left('shipment', 'TKNUM', 'VTTP.TKNUM', 'Normalize identifier'),
-    hash_graph.right('shipment-item', '_sap_id', ['VTTP.TKNUM', 'VTTP.TPNUM'], 'Construct composite ID'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_vttp') }}),
 

@@ -1,10 +1,3 @@
-{{ config(meta=hash_graph.entity('material-reservation', [
-    hash_graph.identity('_sap_id', ['RESB.RSNUM', 'RESB.RSPOS'], 'Construct composite ID'),
-    hash_graph.property('requirement-quantity', 'BDMNG', 'RESB.BDMNG', 'SQL expression', quantity='MEINS'),
-    hash_graph.property('withdrawn-quantity', 'ENMNG', 'RESB.ENMNG', 'SQL expression', quantity='MEINS'),
-    hash_graph.property('stock-direction', 'MVT_DIRECTION', [], 'Constant', data_type='stock-direction'),
-])) }}
-
 WITH
     afko_ref AS (SELECT * FROM {{ ref('cp_afko') }}),
 
@@ -22,12 +15,9 @@ WITH
         ) FROM step_resb_gate
     ),
 
-    step_resb_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "RSNUM", "RSPOS"))
-
-            concat_ws('::', "RSNUM", "RSPOS")::VARCHAR AS "_sap_id",
-            *
+    step_resb_dedup AS (
+        SELECT DISTINCT ON ("RSNUM", "RSPOS") *
         FROM step_resb_norm
     )
 
-SELECT * FROM step_resb_id
+SELECT * FROM step_resb_dedup

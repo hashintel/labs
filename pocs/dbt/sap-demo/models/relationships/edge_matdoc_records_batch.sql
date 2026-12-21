@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('records', [
-    hash_graph.left('material-document', '_sap_id', ['MATDOC.BUDAT', 'MATDOC.MBLNR', 'MATDOC.MJAHR', 'MATDOC.SHKZG', 'MATDOC.ZEILE'], 'Construct composite ID'),
-    hash_graph.right('batch', '_target_id', 'MCHA.CHARG', 'SQL expression'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_matdoc') }}),
 
@@ -10,10 +5,14 @@ WITH
 
     step_matdoc_records_batch_filter AS (
         SELECT
-            src._sap_id,
-            target."_sap_id" AS _target_id
+            src."MBLNR",
+            src."MJAHR",
+            src."BUDAT",
+            src."ZEILE",
+            src."SHKZG",
+            target."CHARG"
         FROM src
-        INNER JOIN target ON trim(src."CHARG") = target."_sap_id"
+        INNER JOIN target ON trim(src."CHARG") = target."CHARG"
         WHERE trim(src."CHARG") != ''
     )
 

@@ -1,0 +1,13 @@
+models:
+  - name: edge_vbap_matnr_relates_to_material
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-material/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/sales-order-item/v/1
+            identity: [VBELN, POSNR]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [MATNR]

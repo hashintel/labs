@@ -1,4 +1,6 @@
 packages:
-- local: ../mapping-metadata
-  name: hash_graph
-sha1_hash: 1cbb4864524f5c342ad19cc15dc84798a785cbba
+- git: https://github.com/hashintel/hash.git
+  name: hash_projection
+  revision: 1da9e27ab730bf84cbb0d0f8baeeac51126f7e80
+  subdirectory: libs/@local/integrations/dbt/graph/packages/hash_projection
+sha1_hash: 5b1aedc50d6092deb5b7787d0919c587fb1c819a

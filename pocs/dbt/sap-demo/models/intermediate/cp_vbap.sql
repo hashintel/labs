@@ -1,12 +1,3 @@
-{{ config(meta=hash_graph.entity('sales-order-item', [
-    hash_graph.identity('_sap_id', ['VBAP.POSNR', 'VBAP.VBELN'], 'Construct composite ID'),
-    hash_graph.property('item-number', 'POSNR', 'VBAP.POSNR', 'Normalize identifier'),
-    hash_graph.property('line-item-category', 'PSTYV', [], 'Unavailable in mock'),
-    hash_graph.property('rejection-reason', 'ABGRU', [], 'Unavailable in mock'),
-    hash_graph.property('order-quantity', 'KWMENG', ['VBAP.KWMENG', 'VBAP.MEINS'], quantity='VRKME'),
-    hash_graph.property('net-value', 'NETWR', ['VBAP.NETWR', 'VBAP.WAERK'], currency='WAERS'),
-])) }}
-
 WITH
     vbak_ref AS (SELECT * FROM {{ ref('cp_vbak') }}),
 
@@ -27,12 +18,9 @@ WITH
         ) FROM step_vbap_gate
     ),
 
-    step_vbap_id AS (
-        SELECT DISTINCT ON (concat_ws('::', "VBELN", "POSNR"))
-
-            concat_ws('::', "VBELN", "POSNR")::VARCHAR AS "_sap_id",
-            *
+    step_vbap_dedup AS (
+        SELECT DISTINCT ON ("VBELN", "POSNR") *
         FROM step_vbap_norm
     )
 
-SELECT * FROM step_vbap_id
+SELECT * FROM step_vbap_dedup

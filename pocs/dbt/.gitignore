@@ -1,1 +1,8 @@
 .user.yml
+**/dbt_packages/
+**/dbt_internal_packages/
+**/target/
+**/logs/
+*.ducklake
+*.ducklake.files/
+*.ducklake.wal

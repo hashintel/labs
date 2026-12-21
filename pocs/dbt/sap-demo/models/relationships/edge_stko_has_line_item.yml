@@ -1,0 +1,13 @@
+models:
+  - name: edge_stko_has_line_item
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-line-item/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/bill-of-materials/v/1
+            identity: [STLNR, STLAL]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/bill-of-materials-item/v/1
+            identity: [STLTY, STLNR, STLKN]

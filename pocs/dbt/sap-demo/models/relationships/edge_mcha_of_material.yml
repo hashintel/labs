@@ -1,0 +1,20 @@
+models:
+  - name: edge_mcha_of_material
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/of-material/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/batch/v/1
+            identity: [_src_charg]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [_target_matnr]
+    columns:
+      - name: VFDAT
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/expiry-date/v/1
+              data_type: https://hash.ai/@h/types/data-type/date/v/1

@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('located-at', [
-    hash_graph.left('material-reservation', '_sap_id', ['RESB.RSNUM', 'RESB.RSPOS'], 'Construct composite ID'),
-    hash_graph.right('site', '_target_werks', 'T001W.WERKS', 'SQL expression'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_resb') }}),
 
@@ -10,7 +5,8 @@ WITH
 
     step_resb_werks_filter AS (
         SELECT
-            src._sap_id,
+            src."RSNUM",
+            src."RSPOS",
             target."WERKS" AS _target_werks
         FROM src
         INNER JOIN target ON trim(src."WERKS") = target."WERKS"

@@ -1,6 +1,6 @@
-{# Pinned SAP units fixture. See README for the source. #}
-{% macro sap_units() %}
-{% set data %}
+{# Translate SAP codes to versioned Graph data type references. #}
+{% macro hash_units() %}
+    {% set data %}
 [
 {"code":"ST","family":"quantity","type_id":"https://hash.ai/@h/types/data-type/unit/v/1"},
 {"code":"EA","family":"quantity","type_id":"https://hash.ai/@h/types/data-type/unit/v/1"},
@@ -191,5 +191,5 @@
 {"code":"ZWG","family":"currency","type_id":"https://hash.ai/@h/types/data-type/zwg/v/1"}
 ]
 {% endset %}
-{{ return(fromjson(data)) }}
+    {{ return(fromjson(data)) }}
 {% endmacro %}

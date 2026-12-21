@@ -1,8 +1,3 @@
-{{ config(meta=hash_graph.link('transports', [
-    hash_graph.left('shipment-item', '_sap_id', ['VTTP.TKNUM', 'VTTP.TPNUM'], 'Construct composite ID'),
-    hash_graph.right('delivery', '_target_vbeln', 'LIKP.VBELN', 'Normalize identifier'),
-])) }}
-
 WITH
     src AS (SELECT * FROM {{ ref('cp_vttp') }}),
 
@@ -10,7 +5,8 @@ WITH
 
     step_vttp_vbeln_filter AS (
         SELECT
-            src._sap_id,
+            src."TKNUM",
+            src."TPNUM",
             target."VBELN" AS _target_vbeln
         FROM src INNER JOIN target ON src."VBELN" = target."VBELN"
     )

@@ -1,0 +1,13 @@
+models:
+  - name: orders_part
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://example.org/@tpch/types/entity-type/orders-part/v/1
+          left:
+            entity_type: https://example.org/@tpch/types/entity-type/line-item/v/1
+            identity: [l_orderkey, l_linenumber]
+          right:
+            entity_type: https://example.org/@tpch/types/entity-type/part/v/1
+            identity: [l_partkey]

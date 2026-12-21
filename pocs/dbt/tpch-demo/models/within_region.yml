@@ -1,0 +1,13 @@
+models:
+  - name: within_region
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://example.org/@tpch/types/entity-type/within-region/v/1
+          left:
+            entity_type: https://example.org/@tpch/types/entity-type/nation/v/1
+            identity: [n_nationkey]
+          right:
+            entity_type: https://example.org/@tpch/types/entity-type/region/v/1
+            identity: [n_regionkey]

@@ -1,14 +1,3 @@
-{{ config(meta=hash_graph.entity('material', [
-    hash_graph.identity('MATNR', 'MAKT.MATNR', 'Normalize identifier'),
-    hash_graph.property('https://blockprotocol.org/@blockprotocol/types/property-type/name/v/1', 'MAKTX', 'MAKT.MAKTX'),
-    hash_graph.property('language', 'LANGUAGE_NAME', 'MAKT.SPRAS', 'SQL expression'),
-    hash_graph.property('material-number', 'MATNR', 'MAKT.MATNR', 'Normalize identifier'),
-    hash_graph.property('material-type', 'MTART', 'MARA.MTART', 'SQL expression'),
-    hash_graph.property('material-group', 'MATKL', 'MARA.MATKL', 'SQL expression'),
-    hash_graph.property('unit-of-measure', 'MEINS', 'MARA.MEINS', 'SQL expression'),
-    hash_graph.property('status', 'MSTAE', [], 'Unavailable in mock'),
-])) }}
-
 WITH
     matdoc_ref AS (SELECT * FROM {{ ref('cp_matdoc') }}),
 
