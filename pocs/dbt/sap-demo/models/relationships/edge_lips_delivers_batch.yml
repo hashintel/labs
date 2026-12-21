@@ -1,0 +1,13 @@
+models:
+  - name: edge_lips_delivers_batch
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/delivers/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/delivery-item/v/1
+            identity: [VBELN, POSNR]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/batch/v/1
+            identity: [MATNR, CHARG]

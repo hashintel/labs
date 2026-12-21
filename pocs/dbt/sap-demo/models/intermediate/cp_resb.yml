@@ -1,0 +1,27 @@
+models:
+  - name: cp_resb
+    config:
+      meta:
+        hash:
+          kind: entity
+          entity_type: https://hash.ai/@h/types/entity-type/material-reservation/v/1
+          identity: [RSNUM, RSPOS]
+    columns:
+      - name: BDMNG
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/requirement-quantity/v/1
+              quantity: MEINS
+      - name: ENMNG
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/withdrawn-quantity/v/1
+              quantity: MEINS
+      - name: MVT_DIRECTION
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/stock-direction/v/1
+              data_type: https://hash.ai/@h/types/data-type/stock-direction/v/1

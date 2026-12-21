@@ -1,0 +1,13 @@
+models:
+  - name: edge_matdoc_records_batch
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/records/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/material-document/v/1
+            identity: [MBLNR, MJAHR, BUDAT, ZEILE, SHKZG]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/batch/v/1
+            identity: [MATNR, CHARG]

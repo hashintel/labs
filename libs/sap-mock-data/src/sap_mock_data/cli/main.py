@@ -6,12 +6,13 @@ import argparse
 import json
 import math
 from collections.abc import Sequence
+from contextlib import closing, nullcontext
 from importlib.metadata import version
 from pathlib import Path
 
 from .. import GenerationConfig, Timeframe, generate_dataset
 from ..config import SIZE_KNOB_RANGES
-from ..storage import DeltaTableStore
+from ..storage import DeltaTableStore, DuckLakeTableStore
 from ..validation import build_manifest, integrity_report
 
 
@@ -45,9 +46,28 @@ def _scenario_configs(values: Sequence[str]) -> dict[str, str]:
     return configs
 
 
+def _open_store(path: Path, args: argparse.Namespace, *, read_only: bool = False):
+    if path.parts[:1] == ("s3:",):
+        raise ValueError("Pass a local .ducklake catalog and use --data-path for S3")
+    # Existing directories are Delta warehouses, even if named *.ducklake.
+    if path.is_file() or (path.suffix.lower() == ".ducklake" and not path.is_dir()):
+        return closing(
+            DuckLakeTableStore(
+                path,
+                read_only=read_only,
+                data_path=args.data_path,
+                s3_endpoint=args.s3_endpoint,
+            )
+        )
+    if args.data_path or args.s3_endpoint:
+        raise ValueError("S3 storage requires a local .ducklake catalog file")
+    return nullcontext(DeltaTableStore(path))
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="sap-mock", description="Generate and inspect synthetic SAP Delta tables."
+        prog="sap-mock",
+        description="Generate and inspect synthetic SAP tables in Delta or DuckLake.",
     )
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {version('sap-mock-data')}"
@@ -55,7 +75,8 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     generate = commands.add_parser("generate", help="generate a dataset")
-    generate.add_argument("output", type=Path, help="Delta warehouse directory")
+    storage_help = "Delta warehouse directory or .ducklake catalog file (bronze schema)"
+    generate.add_argument("output", type=Path, help=storage_help)
     generate.add_argument("--seed", type=int, default=42)
     generate.add_argument("--start-date")
     timeframe_end = generate.add_mutually_exclusive_group()
@@ -95,9 +116,18 @@ def _parser() -> argparse.ArgumentParser:
     )
 
     manifest = commands.add_parser("manifest", help="describe an existing warehouse")
-    manifest.add_argument("warehouse", type=Path)
+    manifest.add_argument("warehouse", type=Path, help=storage_help)
     manifest.add_argument("--output", type=Path)
     manifest.add_argument("--integrity", action="store_true")
+    for command in (generate, manifest):
+        command.add_argument(
+            "--data-path",
+            help="DuckLake data prefix (s3://bucket/prefix/); default: local files",
+        )
+        command.add_argument(
+            "--s3-endpoint",
+            help="MinIO URL using DBT_ENV_SECRET_S3_KEY and DBT_ENV_SECRET_S3_SECRET; default: AWS credential chain",
+        )
     return parser
 
 
@@ -141,22 +171,27 @@ def main(argv: Sequence[str] | None = None) -> int:
                 generate_dirty_data=args.dirty_data,
                 dirty_data_rate=args.dirty_data_rate,
             )
+            output_store = _open_store(args.output, args)
         except (argparse.ArgumentTypeError, ValueError) as error:
             parser.error(str(error))
-        store = DeltaTableStore(args.output)
-        result = generate_dataset(config, store)
+        with output_store as store:
+            result = generate_dataset(config, store)
+            if args.manifest:
+                _write_json(build_manifest(store), args.manifest)
         print(
             f"[sap-mock] generated {result.table_count} tables and "
             f"{sum(result.row_counts.values())} rows in {args.output.resolve()}"
         )
-        if args.manifest:
-            _write_json(build_manifest(store), args.manifest)
         return 0
 
-    store = DeltaTableStore(args.warehouse)
-    payload: dict[str, object] = build_manifest(store)
-    if args.integrity:
-        payload["integrity"] = integrity_report(store)
+    try:
+        input_store = _open_store(args.warehouse, args, read_only=True)
+    except ValueError as error:
+        parser.error(str(error))
+    with input_store as store:
+        payload: dict[str, object] = build_manifest(store)
+        if args.integrity:
+            payload["integrity"] = integrity_report(store)
     _write_json(payload, args.output)
     return 0
 

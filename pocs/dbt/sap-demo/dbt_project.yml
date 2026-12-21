@@ -1,0 +1,12 @@
+name: sap_graph
+version: "1.0.0"
+profile: sap
+info_schema: {version: 1}
+vars:
+  hash_instance: sap-mock
+models:
+  sap_graph:
+    +materialized: table
+    outputs:
+      +schema: gold
+      +tags: [gold]

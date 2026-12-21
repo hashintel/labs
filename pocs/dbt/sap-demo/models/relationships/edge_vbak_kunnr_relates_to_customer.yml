@@ -1,0 +1,13 @@
+models:
+  - name: edge_vbak_kunnr_relates_to_customer
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-customer/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/sales-order/v/1
+            identity: [VBELN]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/customer/v/1
+            identity: [KUNNR]

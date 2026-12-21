@@ -1,0 +1,13 @@
+models:
+  - name: edge_bom_has_product
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-material/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/bill-of-materials/v/1
+            identity: [STLNR, STLAL]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [MATNR]

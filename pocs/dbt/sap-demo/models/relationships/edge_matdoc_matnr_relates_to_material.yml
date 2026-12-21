@@ -1,0 +1,13 @@
+models:
+  - name: edge_matdoc_matnr_relates_to_material
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/moves/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/material-document/v/1
+            identity: [MBLNR, MJAHR, BUDAT, ZEILE, SHKZG]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [MATNR]

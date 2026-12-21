@@ -1,0 +1,13 @@
+models:
+  - name: edge_afko_yields_batch
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/yields/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/production-order/v/1
+            identity: [AUFNR]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/batch/v/1
+            identity: [MATNR, CHARG]

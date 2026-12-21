@@ -1,0 +1,13 @@
+models:
+  - name: edge_stpo_idnrk_relates_to_material
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-material/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/bill-of-materials-item/v/1
+            identity: [STLTY, STLNR, STLKN]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [IDNRK]

@@ -3,6 +3,10 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/dbt.yml':
+        - 'actions/checkout@v6.0.2'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'astral-sh/setup-uv@v7.6.0'
     '.github/workflows/housekeeping.yml': []
     '.github/workflows/preflight-edit.yml': []
     '.github/workflows/preflight.yml': []
@@ -24,6 +28,11 @@ dependencies:
         commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         owner_id: 44036562
         repo_id: 192625525
+    'actions/upload-artifact@v7.0.2':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'astral-sh/setup-uv@v7.6.0':
         ref: 'v7.6.0'
         commit: 'sha1-37802adc94f370d6bfd71619e3f0bf239e1f3b78'
