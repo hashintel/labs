@@ -1,6 +1,6 @@
-# dbt demos
+# SAP dbt demo
 
-Start with [one team, one property](minimal/README.md) to see how SQL and YAML become gold tables. For a larger example, see [SAP](sap-demo/README.md).
+See the [SAP project](sap-demo/README.md) for build instructions and examples of how SQL and YAML become gold tables.
 
 ## Validate HASH mappings
 
@@ -15,6 +15,6 @@ uvx --python 3.12 sqlfluff@4.5.0 format .
 uvx --python 3.12 sqlfluff@4.5.0 lint --warn-unused-ignores .
 ```
 
-Use `fix` instead of `format` for additional automatic fixes. Review changes and run dbt tests before committing. CI checks both demos without rewriting files.
+Use `fix` instead of `format` for additional automatic fixes. Review changes and run dbt tests before committing. CI checks the SAP project without rewriting files.
 
 [`.sqlfluff`](.sqlfluff) follows HASH's DuckDB conventions. SQLFluff renders SQL with dbt Jinja built-ins. Model and column mappings use native `config.meta.hash` in adjacent YAML files, not SQL macros. SQLFluff does not validate mapping semantics. Generated artifacts, installed packages and the macro-only output and projection wrappers are excluded. The HASH repository lints the package SQL and `dbt build` executes the wrappers.
