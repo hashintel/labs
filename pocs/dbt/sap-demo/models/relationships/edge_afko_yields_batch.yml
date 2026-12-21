@@ -10,4 +10,4 @@ models:
             identity: [AUFNR]
           right:
             entity_type: https://hash.ai/@h/types/entity-type/batch/v/1
-            identity: [CHARG]
+            identity: [MATNR, CHARG]

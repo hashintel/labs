@@ -1,3 +1,5 @@
--- cp_batch_pairs already restricts the batches to those referenced by movements or deliveries.
-SELECT DISTINCT ON ("CHARG") *
+-- Batch numbers repeat across materials. Sites belong on the Stored At link.
+SELECT DISTINCT
+    "MATNR",
+    "CHARG"
 FROM {{ ref('cp_batch_pairs') }}

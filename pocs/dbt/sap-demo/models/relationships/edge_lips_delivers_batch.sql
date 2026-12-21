@@ -7,9 +7,10 @@ WITH
         SELECT
             src."VBELN",
             src."POSNR",
+            target."MATNR",
             target."CHARG"
         FROM src
-        INNER JOIN target ON trim(src."CHARG") = target."CHARG"
+        INNER JOIN target ON src."MATNR" = target."MATNR" AND trim(src."CHARG") = target."CHARG"
         WHERE trim(src."CHARG") != ''
     )
 

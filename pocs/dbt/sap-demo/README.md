@@ -66,6 +66,8 @@ Use `depends_on.nodes` to follow upstream models and `compiled_code` to inspect 
 
 For composite keys, pass the ordered output columns directly: [Sales Order Item](models/intermediate/cp_vbap.yml) uses `identity: [VBELN, POSNR]`. Link endpoints use the same component order, even when the column names differ. The projection escapes `%` and `:` within components and joins them with `::`. Null components fail the build; empty strings retain their position. Single keys stay unchanged. Changing key order or encoding changes existing entity IDs.
 
+Batches use `[MATNR, CHARG]` because materials can share a batch number. Stock is scoped to the material, batch and site. This replaces the previous `CHARG`-only IDs: inspect stale batches and links before opting into `--archive-missing` on an existing Graph destination.
+
 For `net-value`, the mapping uses the amount and the `currency-code` input to produce a typed value.
 
 ### Examples

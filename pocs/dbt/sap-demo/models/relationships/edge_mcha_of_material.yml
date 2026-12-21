@@ -7,7 +7,7 @@ models:
           entity_type: https://hash.ai/@h/types/entity-type/of-material/v/1
           left:
             entity_type: https://hash.ai/@h/types/entity-type/batch/v/1
-            identity: [_src_charg]
+            identity: [_target_matnr, _src_charg]
           right:
             entity_type: https://hash.ai/@h/types/entity-type/material/v/1
             identity: [_target_matnr]
