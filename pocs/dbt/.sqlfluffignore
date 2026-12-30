@@ -1,0 +1,7 @@
+# Macro-only wrappers. HASH lints the package SQL and dbt executes the calls.
+*/models/outputs/*.sql
+*/models/projection/*.sql
+**/dbt_packages/
+**/target/
+**/logs/
+**/work/

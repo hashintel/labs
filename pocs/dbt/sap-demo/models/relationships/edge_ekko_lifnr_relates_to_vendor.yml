@@ -1,0 +1,13 @@
+models:
+  - name: edge_ekko_lifnr_relates_to_vendor
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-vendor/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/purchase-order/v/1
+            identity: [EBELN]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/vendor/v/1
+            identity: [LIFNR]

@@ -1,0 +1,51 @@
+models:
+  - name: cp_mbew
+    config:
+      meta:
+        hash:
+          kind: entity
+          entity_type: https://hash.ai/@h/types/entity-type/material-valuation/v/1
+          identity: [MATNR, BWKEY, BWTAR]
+    columns:
+      - name: BWKEY
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/valuation-area/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: BWTAR
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/valuation-type/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: BKLAS
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/valuation-class/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: VPRSV
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/price-control-indicator/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: STPRS
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/standard-price/v/1
+              currency: WAERS
+      - name: VERPR
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/moving-average-price/v/1
+              currency: WAERS
+      - name: PEINH
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/price-unit/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/number/v/1

@@ -1,5 +1,5 @@
 import unittest
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 from datetime import date
 from io import StringIO
 from tempfile import TemporaryDirectory
@@ -9,7 +9,7 @@ from unittest.mock import patch
 from sap_mock_data import GenerationConfig, Timeframe, generate_dataset
 from sap_mock_data.generation.scheduled import Schedule
 from sap_mock_data.scenarios.scheduling import ScenarioSchedule
-from sap_mock_data.storage import DeltaTableStore, MemoryTableStore
+from sap_mock_data.storage import DuckLakeTableStore, MemoryTableStore
 from sap_mock_data.validation.manifest import build_manifest
 from sap_mock_data.validation.temporal import temporal_report
 
@@ -97,10 +97,13 @@ class TimeframeTests(unittest.TestCase):
 
 
 class ScheduledGenerationTests(unittest.TestCase):
-    def test_empty_short_window_and_delta_storage(self):
+    def test_empty_short_window_and_ducklake_storage(self):
         timeframe = Timeframe("2026-01-05", duration_days=1)
-        with TemporaryDirectory() as path, redirect_stdout(StringIO()):
-            store = DeltaTableStore(path)
+        with (
+            TemporaryDirectory() as path,
+            redirect_stdout(StringIO()),
+            closing(DuckLakeTableStore(f"{path}/graph.ducklake")) as store,
+        ):
             generate_dataset(
                 GenerationConfig(
                     timeframe=timeframe, scale_factor=0.001, scenarios="none"

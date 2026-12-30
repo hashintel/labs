@@ -1,0 +1,13 @@
+models:
+  - name: edge_mbew_matnr_relates_to_material
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-material/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/material-valuation/v/1
+            identity: [MATNR, BWKEY, BWTAR]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/material/v/1
+            identity: [MATNR]

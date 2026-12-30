@@ -1,0 +1,13 @@
+models:
+  - name: edge_vttp_belongs_to_shipment
+    config:
+      meta:
+        hash:
+          kind: link
+          entity_type: https://hash.ai/@h/types/entity-type/has-line-item/v/1
+          left:
+            entity_type: https://hash.ai/@h/types/entity-type/shipment/v/1
+            identity: [TKNUM]
+          right:
+            entity_type: https://hash.ai/@h/types/entity-type/shipment-item/v/1
+            identity: [TKNUM, TPNUM]

@@ -1,0 +1,39 @@
+models:
+  - name: cp_vbap
+    config:
+      meta:
+        hash:
+          kind: entity
+          entity_type: https://hash.ai/@h/types/entity-type/sales-order-item/v/1
+          identity: [VBELN, POSNR]
+    columns:
+      - name: POSNR
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/item-number/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: PSTYV
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/line-item-category/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: ABGRU
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/rejection-reason/v/1
+              data_type: https://blockprotocol.org/@blockprotocol/types/data-type/text/v/1
+      - name: KWMENG
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/order-quantity/v/1
+              quantity: VRKME
+      - name: NETWR
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/net-value/v/1
+              currency: WAERS

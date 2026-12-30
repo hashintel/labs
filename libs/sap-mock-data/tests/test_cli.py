@@ -1,8 +1,25 @@
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from sap_mock_data.cli.main import _parser, main
+
+
+class StorageCompatibilityTests(unittest.TestCase):
+    def test_directory_defaults_to_delta_and_catalog_uses_ducklake(self):
+        with TemporaryDirectory() as root, redirect_stdout(StringIO()):
+            for name in (".mock-warehouse", "graph.ducklake"):
+                path = Path(root) / name
+                with self.subTest(name=name):
+                    args = ["--scale-factor", "0.01", "--scenarios", "none"]
+                    self.assertEqual(main(["generate", str(path), *args]), 0)
+                    if name == ".mock-warehouse":
+                        self.assertTrue((path / "mara" / "_delta_log").is_dir())
+                    else:
+                        self.assertTrue(path.is_file())
+                    self.assertEqual(main(["manifest", str(path)]), 0)
 
 
 class ScaleFactorArgumentTests(unittest.TestCase):

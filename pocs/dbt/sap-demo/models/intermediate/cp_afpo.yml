@@ -1,0 +1,21 @@
+models:
+  - name: cp_afpo
+    config:
+      meta:
+        hash:
+          kind: entity
+          entity_type: https://hash.ai/@h/types/entity-type/production-order-item/v/1
+          identity: [AUFNR, POSNR]
+    columns:
+      - name: PSMNG
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/production-quantity/v/1
+              quantity: MEINS
+      - name: WEMNG
+        config:
+          meta:
+            hash:
+              property_type: https://hash.ai/@h/types/property-type/goods-receipt-quantity/v/1
+              quantity: MEINS

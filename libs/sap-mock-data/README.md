@@ -4,13 +4,16 @@
 records. The CLI, local notebooks, and Databricks notebooks all call
 `generate_dataset`.
 
-Pandas creates and updates tables. A `TableStore` saves them. Delta Lake
-is the default local store. The Databricks notebook supplies a Unity Catalog
-adapter.
+Pandas creates and updates tables. Both `generate` and `manifest` accept a
+Delta warehouse directory (the original default) or a `.ducklake` catalog file.
+For example, `sap-mock generate .mock-warehouse` still writes Delta tables using
+`DeltaTableStore`. The dbt demo uses `DuckLakeTableStore` to write directly to
+`bronze`. DuckDB downloads the DuckLake extension on first use. The Databricks
+notebook supplies its own Unity Catalog adapter.
 
 ## Development environment
 
-The library supports Python 3.11.18 through 3.13. Nix is an optional way to provide Python and system tools. Python dependencies come from `pyproject.toml` and are locked in `uv.lock`.
+The library supports Python 3.11.18 through 3.14. Nix is an optional way to provide Python and system tools. Python dependencies come from `pyproject.toml` and are locked in `uv.lock`.
 
 ### Without Nix
 
@@ -69,21 +72,39 @@ uv run jupyter lab
 Only the notebooks import PySpark. The library and CLI run without Java or
 Spark in either environment.
 
+## DuckLake on S3 or MinIO
+
+On Python 3.14, install the optional `ducklake-client` extra to configure S3 storage and open the catalog through `ducklake-client`. From this directory:
+
+```sh
+uv sync --locked --python 3.14 --extra ducklake-client
+```
+
+For `uv run`, include `--python 3.14 --extra ducklake-client` instead of `--python 3.12` in the example below. Local catalogs always use DuckDB directly. Without the extra (including Python 3.11–3.13), S3 also uses DuckDB directly with the same CLI options.
+
+Keep the catalog file on disk. Without `--data-path`, the generator uses local storage. For the HASH demo, create the `hash-integrations` bucket and export `DBT_ENV_SECRET_S3_KEY` and `DBT_ENV_SECRET_S3_SECRET` in the same shell as the HASH runner. From Labs, use a fresh workspace and a unique prefix for each instance:
+
+```sh
+workspace=../hash/var/integrations/sap-mock
+uv run --frozen --python 3.12 --project libs/sap-mock-data sap-mock generate \
+  "$workspace/graph.ducklake" --seed 42 --scale-factor 0.1 --scenarios demo \
+  --data-path s3://hash-integrations/sap-mock/ --s3-endpoint http://127.0.0.1:9000
+```
+
+This writes `bronze` directly and disables row inlining so even small tables use Parquet in object storage. Pass the same options to `sap-mock manifest` or a repeat generation. An existing catalog cannot switch storage locations. For AWS S3, omit `--s3-endpoint` to use DuckDB's AWS credential chain. Credentials are connection-scoped, not saved in the catalog.
+
 ## Library API
 
 ```python
 from sap_mock_data import GenerationConfig, generate_dataset
-from sap_mock_data.storage import DeltaTableStore
+from contextlib import closing
+from sap_mock_data.storage import DuckLakeTableStore
 
-result = generate_dataset(
-    GenerationConfig(
-        random_seed=42,
-        scale_factor=1,
-        scenarios="demo",
-        currency="EUR",
-    ),
-    DeltaTableStore(".mock-warehouse"),
-)
+with closing(DuckLakeTableStore(".mock-warehouse/graph.ducklake")) as store:
+    result = generate_dataset(
+        GenerationConfig(random_seed=42, scale_factor=1, scenarios="demo", currency="EUR"),
+        store,
+    )
 print(result.table_count, result.row_counts)
 ```
 
@@ -156,8 +177,8 @@ accepts the same setting through `--currency`.
 ## CLI
 
 ```console
-uv run sap-mock generate .mock-warehouse --scale-factor 0.1 --scenarios none --currency EUR
-uv run sap-mock manifest .mock-warehouse --integrity --output manifest.json
+uv run sap-mock generate .mock-warehouse/graph.ducklake --scale-factor 0.1 --scenarios none --currency EUR
+uv run sap-mock manifest .mock-warehouse/graph.ducklake --integrity --output manifest.json
 uv run sap-mock --help
 ```
 
